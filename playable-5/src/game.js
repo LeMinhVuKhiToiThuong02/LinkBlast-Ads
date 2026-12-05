@@ -271,7 +271,7 @@
     Sound.unlock();
     noteInput();
     if (locked || pointer !== null) return;
-    if (level.links && stroke.startCellAt(toCells(event)) !== chainStart()) return refuseStart(toCells(event));
+    if (level.links && !canResumeAt(stroke.startCellAt(toCells(event)))) return refuseStart(toCells(event));
     if (!stroke.press(toCells(event))) return;
     pointer = event.pointerId;
     refresh();
@@ -290,13 +290,12 @@
     noteInput();
     stroke.release();
     pointer = null;
-    if (level.links && !board.solved) return breakChain();
     refresh();
     if (board.solved) winLevel();
     else say(messageFor());
   }
 
-  // ---- Links: one stroke along the chain ----
+  // ---- Links: along the chain, in order ----
 
   function linkMap(links) {
     const map = new Map();
@@ -311,26 +310,32 @@
     return level.flows[0][0];
   }
 
-  function boardEmpty() {
-    return board.paths.every(path => path.length === 0);
+  // The finger may rest: the chain goes on from where it stopped, in order. The last color drawn so far, -1 for none.
+  function lastDrawn() {
+    return board.paths.map(path => path.length > 0).lastIndexOf(true);
   }
 
-  // Anywhere but the chain's start: the start shakes, and the rule pops.
+  // Where the chain goes on: its start, the tip of the last color, or the next color's block once that one is joined.
+  function chainTip() {
+    const color = lastDrawn();
+    if (color < 0) return chainStart();
+    if (board.isConnected(color) && level.flows[color + 1]) return level.flows[color + 1][0];
+    const path = board.paths[color];
+    return path[path.length - 1];
+  }
+
+  // The tip, or back along the last color's path (not its far block, which would restart it from the wrong end).
+  function canResumeAt(cell) {
+    const color = lastDrawn(), path = color >= 0 ? board.paths[color] : [];
+    const far = color >= 0 && board.isConnected(color) ? path[path.length - 1] : -1;
+    return cell === chainTip() || (path.includes(cell) && cell !== far);
+  }
+
+  // Anywhere but where the chain goes on: that place shakes, and the rule pops.
   function refuseStart(point) {
     const cell = stroke.startCellAt(point);
     if (cell >= 0 && board.endpoint[cell] >= 0) reject(cell);
-    shakeAt[chainStart()] = time;
-    replay($('rule'), 'pop');
-  }
-
-  // The finger left before the chain's end: it starts over.
-  function breakChain() {
-    board.paths = level.flows.map(() => []);
-    board.updateOwners();
-    refresh();
-    Sound.reject();
-    praise('Oops! Start again');
-    shakeAt[chainStart()] = time;
+    shakeAt[chainTip()] = time;
     replay($('rule'), 'pop');
   }
 
@@ -618,7 +623,7 @@
     const shaken = shakeAt[place] === undefined ? S.shakeSeconds : time - shakeAt[place];
     if (shaken < S.shakeSeconds)
       x += Math.sin(shaken * S.shakeFrequency) * S.shakeDistance * (1 - shaken / S.shakeSeconds) * view.cell;
-    const pulsing = level.links ? cell === chainStart() && boardEmpty() : hint && hint.color === color;
+    const pulsing = level.links ? cell === chainTip() && pointer === null : hint && hint.color === color;
     const beat = pulsing ? 1 + 0.06 * Math.sin(time * 8) : 1;
     const scale = view.cell * popScale(nodePopAt[color]) * beat;
     if (skin.base && pathLeaves(cell, color)) {
@@ -772,7 +777,7 @@
     ctx.fillStyle = skin.colors[board.active];
     ctx.beginPath();
     ctx.arc(view.x + stroke.finger.x * view.cell, view.y + stroke.finger.y * view.cell,
-      view.cell * S.fingerMarkSize / 2, 0, Math.PI * 2);
+      Math.min(window.innerWidth, window.innerHeight) * S.fingerMarkScreen / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }

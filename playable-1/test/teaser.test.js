@@ -1,4 +1,4 @@
-// Run: node playable/google-ads/test/teaser.test.js
+// Run: node playable-1/test/teaser.test.js
 const assert = require('assert');
 const LEVELS = require('../src/levels.js');
 const SETTINGS = require('../src/settings.js');

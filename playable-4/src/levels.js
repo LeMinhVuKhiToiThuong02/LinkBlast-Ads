@@ -26,7 +26,7 @@ const LEVELS = [
       [103, 91, 79, 67, 55, 43, 31, 19, 20],
     ],
     hintOrder: [4, 3, 0, 8, 1, 7, 2, 6, 5],
-    hints: 3,
+    hints: 1,
     title: 'Connect the World',
     praise: 'Amazing!',
     timeLimit: 120,

@@ -98,6 +98,9 @@ def problems(files):
         found.append("the ExitApi script tag is not in the head")
     if not re.search(r'<meta name="ad\.orientation" content="(portrait|landscape|portrait,landscape)">', head):
         found.append("the ad.orientation tag is missing or wrong")
+    # Google takes only explicit end tags: <path></path>, never <path/>.
+    if re.search(r"<[a-zA-Z][^<>]*/>", html):
+        found.append("index.html has a self-closing tag")
     if "ExitApi.exit()" not in (SRC / "game.js").read_text(encoding="utf-8"):
         found.append("nothing calls ExitApi.exit()")
     # A browser quietly drops rules around a misplaced brace: the button could lose its look and its taps.

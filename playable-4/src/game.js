@@ -687,7 +687,7 @@
     ctx.fillStyle = skin.colors[board.active];
     ctx.beginPath();
     ctx.arc(view.x + stroke.finger.x * view.cell, view.y + stroke.finger.y * view.cell,
-      view.cell * S.fingerMarkSize / 2, 0, Math.PI * 2);
+      Math.min(window.innerWidth, window.innerHeight) * S.fingerMarkScreen / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }

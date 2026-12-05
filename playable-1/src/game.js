@@ -34,6 +34,7 @@
     window.addEventListener('resize', layout);
     listenToPointer();
     $('play').addEventListener('click', openStore);
+    $('endcard').addEventListener('click', openStore);
     openLevel(0);
     // The text may get taller once its font is there.
     if (document.fonts) document.fonts.ready.then(layout);
@@ -286,7 +287,7 @@
       return;
     }
     if (hint) return;
-    const color = level.hintOrder.find(c => !board.matchesSolution(c));
+    const color = level.hintOrder.slice(0, 1).find(c => !board.matchesSolution(c));
     if (color !== undefined) hint = { cells: level.flows[color], color, startedAt: time };
   }
 
@@ -309,12 +310,14 @@
     }));
     show = Teaser.at(level, S.teaser, 0);
     showProgress();
+    later(S.teaserHold, showEndCard);
   }
 
   function updateTeaser(delta) {
     if (!show) return;
     const before = show;
-    show = Teaser.at(level, S.teaser, time - openedAt);
+    // The board stays unsolved: it no longer plays by itself before the end card.
+    show = Teaser.at(level, S.teaser, 0);
     board.paths = level.flows.map((cells, color) => Teaser.covered(cells, show.shares[color]));
     board.updateOwners();
     refreshFills();
@@ -345,6 +348,14 @@
       if (show.round === 0) Sound.reject();
     }
     if (show.phase === 'rest') replay($('title'), 'pop');
+  }
+
+  // The ad is over: the whole card opens the store.
+  function showEndCard() {
+    if (document.body.classList.contains('ended')) return;
+    hint = null;
+    document.body.classList.add('ended');
+    Sound.win();
   }
 
   function shakeUnsolved() {
@@ -687,7 +698,7 @@
     ctx.fillStyle = skin.colors[board.active];
     ctx.beginPath();
     ctx.arc(view.x + stroke.finger.x * view.cell, view.y + stroke.finger.y * view.cell,
-      view.cell * S.fingerMarkSize / 2, 0, Math.PI * 2);
+      Math.min(window.innerWidth, window.innerHeight) * S.fingerMarkScreen / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }

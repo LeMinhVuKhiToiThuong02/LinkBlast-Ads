@@ -1,7 +1,7 @@
 // Played in this order. All are the game's own levels, copied from Assets/Game/Levels.
 // skin: see skins.js. links: pairs of neighboring blocks, the end of one color and the start of the next: the colors
-// form one chain, drawn in one stroke from the first color's start, in the order of flows. Lifting the finger before
-// the end clears the board.
+// form one chain, drawn from the first color's start, in the order of flows. The finger may lift: the chain goes on
+// from where it stopped.
 // timeLimit: seconds to solve it in, counted down from when it opens; when they run out the ad ends on the end card,
 // as it does once the last level is solved. badge: its kind in the game. rule: shown under the title.
 const LEVELS = [
@@ -18,9 +18,9 @@ const LEVELS = [
     ],
     links: [15, 20, 24, 23, 16, 17, 5, 6, 13, 12],
     hintOrder: [0, 1, 2, 3, 4],
-    hints: 2,
-    title: 'Link them all in ONE stroke!',
-    rule: 'Start at the glowing candy, follow the links and never lift your finger',
+    hints: 1,
+    title: 'Link them all in order!',
+    rule: 'Start at the glowing candy and follow the links in order',
     praise: 'Amazing!',
     timeLimit: 60,
     badge: 'LINKS 5×6',

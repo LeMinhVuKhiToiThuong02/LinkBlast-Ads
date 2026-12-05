@@ -31,7 +31,8 @@ const SETTINGS = {
   detourToSparePaths: 2,
   pathWidth: 0.4,
   cornerRoundness: 0.7,
-  fingerMarkSize: 1.6,
+  // The disc under the finger is finger-sized on every board, as in Flow Free: a share of the screen's shorter side.
+  fingerMarkScreen: 0.25,
   frameBorder: 0.06,
   cellGrowth: 1.05,
   nodeSize: 0.8,

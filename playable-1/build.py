@@ -1,7 +1,7 @@
 """Builds the Google Ads playable: copies the game's art at the size the ad needs, checks the files against Google's
 rules for App campaigns (support.google.com/google-ads/answer/9981650) and zips them.
 
-    py -3 playable/google-ads/build.py      (needs Pillow and NumPy)
+    py -3 playable-1/build.py      (needs Pillow and NumPy)
 """
 import re
 import sys
@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 # The game project sits next to this folder (E:/Code/Unity/FlowTreeClone): its sprites and palette are the source art.
 SPRITES = HERE.parents[1] / "FlowTreeClone" / "Assets" / "Game" / "Sprites"
-ZIP = HERE / "dist" / "link-blast-google-ads.zip"
+ZIP = HERE / "dist" / "link-blast-google-ads-1.zip"
 
 # The ad's picture: the game's sprite, and the longest side it needs.
 ART = {"block": ("Block", 192), "shine": ("BlockShine", 192), "hand": ("TutorialHand", 320), "logo": ("TitleLogo", 720)}
@@ -102,6 +102,9 @@ def problems(files):
         found.append("the ExitApi script tag is not in the head")
     if not re.search(r'<meta name="ad\.orientation" content="(portrait|landscape|portrait,landscape)">', head):
         found.append("the ad.orientation tag is missing or wrong")
+    # Google takes only explicit end tags: <path></path>, never <path/>.
+    if re.search(r"<[a-zA-Z][^<>]*/>", html):
+        found.append("index.html has a self-closing tag")
     if "ExitApi.exit()" not in (SRC / "game.js").read_text(encoding="utf-8"):
         found.append("nothing calls ExitApi.exit()")
     # A browser quietly drops rules around a misplaced brace: the button could lose its look and its taps.
@@ -123,7 +126,7 @@ def problems(files):
             for url in re.findall(r"https?://[^\s\"')]+", file.read_text(encoding="utf-8")):
                 if not url.startswith(EXTERNAL_ALLOWED):
                     found.append(f"{file.name} uses {url}")
-    for name in re.findall(r'(?:src|href)="([^":]+)"', html):
+    for name in re.findall(r'(?:src|href)="([^":#][^":]*)"', html):
         if not (SRC / name).is_file():
             found.append(f"index.html uses {name}, which does not exist")
     return found

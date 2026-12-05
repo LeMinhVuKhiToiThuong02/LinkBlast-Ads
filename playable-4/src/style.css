@@ -1,0 +1,109 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  font-family: "Lilita One", "Arial Rounded MT Bold", Arial, sans-serif; color: #fff;
+}
+/* The level's skin sets the three colors. */
+body { background: linear-gradient(var(--top), var(--middle) 50%, var(--bottom)); }
+#stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+
+/* Only the buttons take taps here; everything else goes to the board under it. */
+#ui, #praise { position: fixed; pointer-events: none; }
+#ui { left: 0; top: 0; right: 0; bottom: 0; }
+#ui { display: grid; gap: 1.5vmin; padding: 3vmin; }
+#top, #bottom { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+#board { min-width: 0; min-height: 0; }
+#logo { width: auto; max-width: 60%; height: 13vh; object-fit: contain; }
+#title { margin-top: 1vh; font-size: 6vmin; line-height: 1.1; text-align: center; text-shadow: 0 .5vmin 0 #1a2860, 0 0 1.2vmin rgba(26, 40, 96, .6); }
+#title.pop { animation: pop .4s ease-out; }
+
+/* Upright: one column. The ad's own close button lies over a top corner, so nothing important is there. */
+#ui { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+
+#play {
+  pointer-events: auto; cursor: pointer; border: 0; border-radius: 4vmin; padding: 2.6vmin 8vmin;
+  font: inherit; font-size: 6.4vmin; color: #fff; white-space: nowrap;
+  background: #ffb52e; box-shadow: 0 1.3vmin 0 #c9780c; text-shadow: 0 .5vmin 0 #a35e05;
+  margin-bottom: 1.3vmin;
+}
+#play:active { transform: translateY(.8vmin); box-shadow: 0 .5vmin 0 #c9780c; }
+
+/* The final level: its kind, under the title. */
+#challenge { display: none; }
+.final #challenge { display: flex; align-items: center; margin-top: .9vh; font-size: min(4.4vmin, 2.4vh); animation: pop .5s ease-out; }
+.final #title { color: #ffd23f; text-shadow: 0 .35vh 0 #ff9a2e, 0 .8vh 0 #8a3d05, 0 0 3vh rgba(255, 210, 63, .65); }
+.final #play { animation: pulse 1s ease-in-out infinite; }
+#badge { margin: .15em .3em; padding: .18em .7em; border-radius: 1em; white-space: nowrap; background: linear-gradient(#ff5a6a, #c21f4e);
+  box-shadow: 0 .16em 0 #7d1035; text-shadow: 0 .08em 0 #7d1035; }
+
+/* A timed level: a big title, and the clock beside the badge. */
+.timed #title { font-size: min(10vmin, 6vh); }
+#timer { display: none; }
+.timed #timer { display: inline-block; margin: .15em .3em; padding: .18em .7em; border-radius: 1em; min-width: 3.6em; text-align: center;
+  background: #141a5c; box-shadow: inset 0 0 0 .12em rgba(255, 255, 255, .35); font-variant-numeric: tabular-nums; }
+#timer.hurry { background: linear-gradient(#ff5a6a, #c21f4e); animation: pulse .5s ease-in-out infinite; }
+
+/* The end card: over everything once the ad is over, and a tap anywhere on it opens the store. */
+#endcard { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(10, 16, 50, .62); }
+.ended #endcard { display: flex; animation: fade .35s ease-out; }
+.ended #ui { opacity: 0; transition: opacity .3s; }
+#card { display: flex; flex-direction: column; align-items: center; width: min(86vw, 62vh); padding: 4vmin 5vmin 5vmin;
+  border-radius: 6vmin; background: linear-gradient(#4668cc, #243c8c); box-shadow: 0 1.6vmin 0 #16226a, 0 0 6vmin rgba(47, 224, 208, .55);
+  text-align: center; animation: pop .5s ease-out; }
+#card img { width: 80%; }
+#stars { position: relative; display: flex; align-items: flex-end; gap: 1vmin; margin: 1vmin 0 2vmin; font-size: min(14vmin, 8.5vh); }
+/* Soft glow behind the stars. */
+#stars::before { content: ""; position: absolute; inset: -30% -20%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 220, 90, .55), rgba(255, 220, 90, 0)); animation: glow 2s ease-in-out infinite; }
+#stars span { display: block; width: 1em; height: 1em; animation: starIn .6s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+#stars span svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#stars span:nth-child(2) svg { transform: rotate(-14deg); }
+#stars span:nth-child(3) { width: 1.35em; height: 1.35em; margin-bottom: .22em; animation-delay: .2s; }
+#stars span:nth-child(3) svg { animation: bob 1.6s ease-in-out .9s infinite; }
+#stars span:nth-child(4) { animation-delay: .4s; }
+#stars span:nth-child(4) svg { transform: rotate(14deg); }
+.spark { position: absolute; width: .3em; height: .3em; opacity: 0; animation: twinkle 1.8s ease-in-out infinite; }
+.spark:nth-of-type(2) { left: -.25em; top: .05em; animation-delay: .8s; }
+.spark:nth-of-type(3) { right: -.2em; top: -.1em; animation-delay: 1.4s; width: .24em; height: .24em; }
+.spark:nth-of-type(4) { left: 48%; top: -.35em; animation-delay: 2s; width: .2em; height: .2em; }
+@keyframes starIn { 0% { transform: scale(0) rotate(-120deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(-.06em) scale(1.06); } }
+@keyframes glow { 50% { opacity: .55; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+/* No stars for running out of time. */
+.lost #stars { display: none; }
+#headline { font-size: min(9vmin, 5.5vh); line-height: 1.1; color: #ffd23f; text-shadow: 0 .6vmin 0 #8a3d05; }
+#subline { margin: 1.5vmin 0 4vmin; font-size: min(5.4vmin, 3.2vh); text-shadow: 0 .4vmin 0 #16226a; }
+#cta { position: relative; overflow: hidden; padding: .36em 1.6em; border-radius: .6em; font-size: min(9vmin, 5.5vh);
+  background: linear-gradient(#ffd04a, #ff9a1f); box-shadow: 0 1.1vmin 0 #b8620a, 0 0 4vmin rgba(255, 190, 60, .8);
+  text-shadow: 0 .5vmin 0 #a35e05; animation: pulse 1s ease-in-out infinite; }
+#cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); animation: sweep 2.2s ease-in-out infinite; }
+
+/* game.js lays it over the board's room. */
+#praise { display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 15vmin; opacity: 0;
+  text-shadow: 0 1vmin 0 #a35e05, 0 0 4vmin rgba(0, 0, 0, .5); color: #ffd23f; text-align: center; }
+#praise.show { animation: praise 1.2s ease-out; }
+
+/* Sideways: the board on the right, the rest on the left. */
+@media (orientation: landscape) {
+  #ui { grid-template: 3fr 2fr / 2fr 3fr; padding: 4vmin 10vmin; }
+  #board { grid-area: 1 / 2 / 3 / 3; }
+  #top { grid-area: 1 / 1; justify-content: flex-end; }
+  #bottom { grid-area: 2 / 1; }
+  #logo { height: auto; max-width: 90%; max-height: 34vh; }
+  /* Near square the left column is narrow: the text and the button follow its width, so they stay off the board. */
+  #title { font-size: min(6vmin, 3.4vw); }
+  #play { font-size: min(6.4vmin, 3.6vw); padding: .4em 1.2em; max-width: 100%; }
+  .timed #title { font-size: min(9vmin, 4.6vw); }
+  .final #challenge { flex-wrap: wrap; justify-content: center; font-size: 4.6vmin; }
+}
+
+@keyframes pop { 0% { transform: scale(.55); } 45% { transform: scale(1.14); } 75% { transform: scale(.96); } 100% { transform: scale(1); } }
+@keyframes sweep { 0%, 35% { left: -40%; } 80%, 100% { left: 115%; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+@keyframes praise { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.15); }
+  40% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }

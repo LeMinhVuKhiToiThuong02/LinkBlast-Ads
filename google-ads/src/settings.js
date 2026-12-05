@@ -53,6 +53,8 @@ const SETTINGS = {
   shakeSeconds: 0.28,
   shakeFrequency: 42,
   popSeconds: 0.3,
+  // Share of the board's width the praise line may fill.
+  praiseRoom: 0.92,
 };
 
 if (typeof module !== 'undefined') module.exports = SETTINGS;

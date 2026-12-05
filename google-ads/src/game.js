@@ -155,8 +155,18 @@
   }
 
   function praise(text) {
-    $('praise').textContent = text;
-    replay($('praise'), 'show');
+    const box = $('praise'), word = document.createElement('span');
+    word.textContent = text;
+    box.replaceChildren(word);
+    box.style.fontSize = '';
+    fitWidth(box, word);
+    replay(box, 'show');
+  }
+
+  // A long line such as "Oops! Start again" is wider than a small board at the full size.
+  function fitWidth(box, word) {
+    const room = box.clientWidth * S.praiseRoom;
+    if (word.offsetWidth > room) box.style.fontSize = parseFloat(getComputedStyle(box).fontSize) * room / word.offsetWidth + 'px';
   }
 
   function replay(element, className) {
@@ -634,10 +644,25 @@
   // and grows with a stroke (or the hand) still on its way over.
   function drawBridge(place, lines, guide) {
     drawDeck(place);
+    // Only on the deck: the line's round ends, one for each of its bands, would lie over the line next to it.
+    ctx.save();
+    deckShape(place);
+    ctx.clip();
     if (guide && hint.cells.includes(place)) faded(() => strokeLine(Line.onCell(board, guide, place), skin.colors[hint.color]));
     const over = lines.findIndex((line, color) => board.owner[place] === color || line.target === place);
     if (over >= 0) strokeLine(Line.onCell(board, lines[over].points, place), skin.colors[over]);
+    ctx.restore();
   }
+
+  // The deck's outline, rails included, as the current path.
+  function deckShape(place) {
+    const { x, y } = center(place), cell = view.cell, upright = board.upright.includes(place);
+    const along = cell * 0.9, across = cell * (S.deckHeight + S.railThickness);
+    const w = upright ? across : along, h = upright ? along : across;
+    ctx.beginPath();
+    ctx.rect(x - w / 2, y - h / 2, w, h);
+  }
+
 
   function drawDeck(place) {
     const { x, y } = center(place), cell = view.cell;

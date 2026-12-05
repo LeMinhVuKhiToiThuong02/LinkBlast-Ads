@@ -68,11 +68,14 @@ body { background: linear-gradient(var(--top), var(--middle) 50%, var(--bottom))
   #top { grid-area: 1 / 1; justify-content: flex-end; }
   #bottom { grid-area: 2 / 1; }
   #logo { height: auto; max-width: 90%; max-height: 34vh; }
+  /* Near square the left column is narrow: the text and the button follow its width, so they stay off the board. */
+  #title { font-size: min(6vmin, 3.4vw); }
+  #play { font-size: min(6.4vmin, 3.6vw); padding: .4em 1.2em; max-width: 100%; }
   .teaser #ui { padding: 3vmin 10vmin; }
   .teaser #logo { height: auto; max-height: 20vh; }
-  .teaser #title { font-size: 7.5vmin; }
-  .teaser #invite { font-size: 5.2vmin; }
-  .teaser #play { font-size: 7vmin; padding: .4em 1em; }
+  .teaser #title { font-size: min(7.5vmin, 3.8vw); }
+  .teaser #invite { font-size: min(5.2vmin, 2.8vw); }
+  .teaser #play { font-size: min(7vmin, 3.8vw); padding: .4em 1em; }
   .teaser #challenge { flex-wrap: wrap; justify-content: center; font-size: 4.6vmin; }
 }
 

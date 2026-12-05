@@ -19,7 +19,7 @@ ZIP = HERE / "dist" / "link-blast-google-ads-5.zip"
 
 # The ad's picture: the game's sprite, and the longest side it needs.
 ART = {"hand": ("TutorialHand", 320), "logo": ("TitleLogo", 720)}
-for skin in ("bubble",):
+for skin in ("candy",):
     name = skin.capitalize()
     ART.update({f"{skin}fill": (f"{name}Fill", 192), f"{skin}base": (f"{name}Base", 192),
                 f"{skin}baseshine": (f"{name}BaseShine", 192), f"{skin}piece": (f"{name}Piece", 64),
@@ -27,13 +27,13 @@ for skin in ("bubble",):
                 f"{skin}claspfade": (f"{name}ClaspFade", 192), f"{skin}claspshine": (f"{name}ClaspShine", 192)})
 
 # Finished nodes, one for each color a level uses: how many, and their size.
-NODES = {"bubble": (5, 192)}
-# The Bubble skin has three node shapes, which the colors take in turn.
+NODES = {"candy": (5, 192)}
+# Skins with fewer node shapes than colors use them in turn (Bubble has three).
 SHAPES = {"bubble": 3}
 
 # 0.4 see-through white in the game looks like 0.56 in a browser.
 LINEAR_LOOK = 0.63
-SEE_THROUGH = {"bubblebaseshine", "bubbleclaspshine"}
+SEE_THROUGH = {"candybaseshine", "candyclaspshine"}
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_FILES = 512

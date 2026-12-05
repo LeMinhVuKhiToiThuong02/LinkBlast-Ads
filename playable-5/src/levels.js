@@ -8,7 +8,7 @@ const LEVELS = [
   {
     // Tier_2_Medium, pack 6 "5x6", level 1 (Set06_01), a Links level
     w: 5, h: 6,
-    skin: 'bubble',
+    skin: 'candy',
     flows: [
       [12, 11, 10, 15],
       [20, 25, 26, 27, 28, 29, 24],
@@ -20,7 +20,7 @@ const LEVELS = [
     hintOrder: [0, 1, 2, 3, 4],
     hints: 2,
     title: 'Link them all in ONE stroke!',
-    rule: 'Start at the glowing bubble, follow the links and never lift your finger',
+    rule: 'Start at the glowing candy, follow the links and never lift your finger',
     praise: 'Amazing!',
     timeLimit: 60,
     badge: 'LINKS 5×6',

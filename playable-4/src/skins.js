@@ -23,7 +23,7 @@ const SKINS = {
   flag: {
     // The skin's own flow colors (Skin_Flag.asset), one for each flag.
     colors: ['#e5261f', '#5a5fc7', '#ffdd33', '#ff9a33', '#d4285a', '#f4f4f4', '#7a7f8a', '#2a74d6', '#a31836'],
-    backdrop: ['#7cc6f2', '#5faae5', '#428ed8'],
+    backdrop: ['#14215e', '#251f68', '#3a1c66'],
     slot: '#1a4a8e',
     frame: 'rgba(17,53,107,.95)',
     deck: '#2364c0',

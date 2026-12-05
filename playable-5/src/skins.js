@@ -20,26 +20,28 @@ const PALETTE = [
 const numbered = (name, count) => Array.from({ length: count }, (_, i) => name + i);
 
 const SKINS = {
-  bubble: {
+  candy: {
     colors: PALETTE.slice(0, 5),
-    backdrop: ['#62d837', '#3caa46', '#167c55'],
-    slot: '#17573a',
-    frame: 'rgba(15,61,42,.95)',
-    deck: '#1f764f',
-    fill: 'bubblefill',
-    nodes: numbered('bubble', 5),
-    particle: 'bubblepiece',
+    // Skin_Candy.asset: CandyBackdrop.png top to bottom, the cell slot and board frame colors.
+    backdrop: ['#d65496', '#a2397b', '#6e1e60'],
+    slot: '#7a2468',
+    frame: 'rgba(86,24,72,.95)',
+    deck: '#8e2c76',
+    fill: 'candyfill',
+    nodes: numbered('candy', 5),
+    particle: 'candypiece',
     symbols: 0,
-    base: 'bubblebase',
-    baseShine: 'bubblebaseshine',
-    neck: 'bubbleneck',
-    // Read off BubbleLine.png, a see-through tube with stronger edges, and BubbleLineShine.png.
-    line: [{ width: 0.71, shade: 0.8, opacity: 0.85 }, { width: 0.5, shade: 1.15, opacity: 0.6 }],
-    glosses: [{ offset: -0.2, width: 0.05, opacity: 0.75 }],
+    base: 'candybase',
+    baseShine: 'candybaseshine',
+    neck: 'candyneck',
+    // Read off CandyLine.png: brightest in the middle, darker edges; CandyLineShine.png is a white band below the middle.
+    line: [{ width: 0.8, shade: 0.75, opacity: 1 }, { width: 0.58, shade: 0.94, opacity: 1 }],
+    glosses: [{ offset: 0.15, width: 0.28, opacity: 0.6 }],
     // The clasp between two linked blocks: the fading piece in the first color over the piece in the second, white
     // until both colors are joined.
-    clasp: { piece: 'bubbleclasp', first: 'bubbleclaspfade', shine: 'bubbleclaspshine', socket: 'rgba(255,255,255,.75)' },
+    clasp: { piece: 'candyclasp', first: 'candyclaspfade', shine: 'candyclaspshine', socket: 'rgba(255,255,255,.75)' },
   },
+
 };
 
 if (typeof module !== 'undefined') module.exports = SKINS;

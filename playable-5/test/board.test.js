@@ -47,7 +47,7 @@ const tests = {
   },
 
   oneLevel_links_timed() {
-    assert.deepStrictEqual(LEVELS.map(level => [level.skin, level.timeLimit]), [['bubble', 60]]);
+    assert.deepStrictEqual(LEVELS.map(level => [level.skin, level.timeLimit]), [['candy', 60]]);
   },
 
   linksLevel_eachLinkJoinsAColorsEndToTheNextColorsStart_andTheyAreNeighbors() {

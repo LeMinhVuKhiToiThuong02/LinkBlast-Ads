@@ -91,6 +91,7 @@
     levelIndex = index;
     level = LEVELS[index];
     skin = SKINS[level.skin];
+    Sound.music(level.skin);
     board = new Board(level);
     stroke = new Stroke(board, S, reject);
     cellPopAt = [];

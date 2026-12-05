@@ -1,13 +1,16 @@
 """Builds the fourth Google Ads playable: copies the game's art at the size the ad needs, checks the files against Google's
 rules for App campaigns (support.google.com/google-ads/answer/9981650) and zips them.
 
-    py -3 playable-4/build.py      (needs Pillow and NumPy)
+    py -3 playable-4/build.py      (needs Pillow, NumPy and lameenc)
 """
+import base64
 import re
 import sys
+import wave
 import zipfile
 from pathlib import Path
 
+import lameenc
 import numpy as np
 from PIL import Image
 
@@ -15,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 # The game project sits next to this folder (E:/Code/Unity/FlowTreeClone): its sprites and palette are the source art.
 SPRITES = HERE.parents[1] / "FlowTreeClone" / "Assets" / "Game" / "Sprites"
+AUDIO = SPRITES.parent / "Audio"
 ZIP = HERE / "dist" / "link-blast-google-ads-4.zip"
 
 # The ad's picture: the game's sprite, and the longest side it needs.
@@ -28,6 +32,10 @@ NODES = {}
 # 0.4 see-through white in the game looks like 0.56 in a browser.
 LINEAR_LOOK = 0.63
 SEE_THROUGH = {"flagbaseshine"}
+
+# The music: mono MP3 at this bitrate, and the level where a sample counts as sound (a share of full scale).
+MUSIC_KBPS = 64
+LOUD_ENOUGH = 0.02
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_FILES = 512
@@ -46,6 +54,30 @@ def export_art():
             image = stronger(image)
         image.save(SRC / f"{name}.png", optimize=True)
     export_nodes()
+
+
+def export_music():
+    """Each level's skin music from the game, as MP3 inside music.js: Google's ZIP takes no audio files.
+    lead: where the sound starts in the game's file, so the player can find the MP3's encoder delay and loop seamlessly."""
+    skins = dict.fromkeys(re.findall(r"skin: '(\w+)'", (SRC / "levels.js").read_text(encoding="utf-8")))
+    entries = []
+    for skin in skins:
+        # A skin without its own music has the game's usual one, as in AudioPlayer.
+        own = AUDIO / f"music_{skin}.wav"
+        with wave.open(str(own if own.is_file() else AUDIO / "music_loop.wav")) as source:
+            rate, channels, frames = source.getframerate(), source.getnchannels(), source.readframes(source.getnframes())
+        samples = np.frombuffer(frames, dtype="<i2").reshape(-1, channels)
+        encoder = lameenc.Encoder()
+        encoder.set_bit_rate(MUSIC_KBPS)
+        encoder.set_in_sample_rate(rate)
+        encoder.set_channels(1)
+        encoder.set_quality(2)
+        mp3 = encoder.encode(samples.mean(axis=1).astype("<i2").tobytes()) + encoder.flush()
+        lead = int(np.argmax(np.abs(samples).max(axis=1) > LOUD_ENOUGH * 32767))
+        entries.append(f"  {skin}: {{ seconds: {len(samples) / rate}, lead: {lead / rate}, "
+                       f"mp3: '{base64.b64encode(mp3).decode()}' }},")
+    header = "// Made by build.py from the game's Audio/music_<skin>.wav.\nconst MUSIC = {\n"
+    (SRC / "music.js").write_text(header + "\n".join(entries) + "\n};\n", encoding="utf-8")
 
 
 def stronger(image):
@@ -126,6 +158,7 @@ def problems(files):
 
 def main():
     export_art()
+    export_music()
     files = sorted(SRC.iterdir())
     found = problems(files)
     if found:

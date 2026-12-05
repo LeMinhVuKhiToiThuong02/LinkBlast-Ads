@@ -89,6 +89,7 @@
     levelIndex = index;
     level = LEVELS[index];
     skin = SKINS[level.skin];
+    Sound.music(level.skin);
     board = new Board(level);
     stroke = new Stroke(board, S, reject);
     cellPopAt = [];
@@ -310,14 +311,12 @@
     }));
     show = Teaser.at(level, S.teaser, 0);
     showProgress();
-    later(S.teaserHold, showEndCard);
   }
 
   function updateTeaser(delta) {
     if (!show) return;
     const before = show;
-    // The board stays unsolved: it no longer plays by itself before the end card.
-    show = Teaser.at(level, S.teaser, 0);
+    show = Teaser.at(level, S.teaser, time - openedAt);
     board.paths = level.flows.map((cells, color) => Teaser.covered(cells, show.shares[color]));
     board.updateOwners();
     refreshFills();
@@ -348,6 +347,8 @@
       if (show.round === 0) Sound.reject();
     }
     if (show.phase === 'rest') replay($('title'), 'pop');
+    // One round only: the board stays stuck for `teaser.stuck` seconds, then the ad ends.
+    if (show.phase === 'undo') showEndCard();
   }
 
   // The ad is over: the whole card opens the store.

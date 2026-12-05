@@ -10,9 +10,7 @@ const SETTINGS = {
   handSpeed: 3.2,
 
   // The teaser's round (see teaser.js), and what surrounds its board.
-  teaser: { rest: 1.1, stagger: 0.13, draw: 1.7, stuck: 1.8, undo: 0.8 },
-  // How long the unsolved teaser board shows before the end card.
-  teaserHold: 2,
+  teaser: { rest: 1.1, stagger: 0.13, draw: 1.7, stuck: 2, undo: 0.8 },
   teaserGlow: '#2fe0d0',
   teaserRays: 14,
   raysOpacity: 0.09,
